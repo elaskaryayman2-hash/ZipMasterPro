@@ -3,6 +3,7 @@ package com.zipmaster.pro;
 import android.app.*;
 import android.os.*;
 import android.content.*;
+import android.graphics.drawable.GradientDrawable;
 import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.Typeface;
