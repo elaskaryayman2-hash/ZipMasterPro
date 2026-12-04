@@ -31,7 +31,7 @@ jobs:
         run: |
           gradle wrapper --gradle-version 8.9
 
-      # 4. 🔥 التطهير الصارم: مسح أي مجلدات Manifest خفية وحقن ملف خام خالٍ من القيود تماماً
+      # 4. 🔥 التطهير الصارم: مسح أي مجلدات Manifest خفية وحقن ملف خام قياسي ومضمون العبور
       - name: Force Purge and Inject Empty Manifest
         run: |
           find . -name "AndroidManifest.xml" -exec rm -f {} \;
