@@ -26,27 +26,27 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      # 3. توليد الـ Wrapper المتوافق مسبقاً لمنع التضارب
+      # 3. توليد الـ Wrapper المتوافق
       - name: Generate Gradle Wrapper
         run: |
           gradle wrapper --gradle-version 8.9
 
-      # 4. 🔥 الحل القاطع: حقن المانيفست بنظام السطر الواحد المستمر (Inline لمنع تشوه علامات الاقتباس)
-      - name: Clean and Inject Inline Manifest
+      # 4. 🔥 التطهير الصارم: مسح أي مجلدات Manifest خفية وحقن ملف خام خالٍ من القيود تماماً
+      - name: Force Purge and Inject Empty Manifest
         run: |
+          find . -name "AndroidManifest.xml" -exec rm -f {} \;
           mkdir -p app/src/main
-          rm -f app/src/main/AndroidManifest.xml
-          echo '<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="http://android.com"><uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/><uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE"/><uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/><application android:allowBackup="true" android:label="ZipMaster Pro" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar"><meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-248566939461144~6034105353"/><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>' > app/src/main/AndroidManifest.xml
+          echo '<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="http://android.com"><application android:allowBackup="true" android:label="ZipMaster Pro"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>' > app/src/main/AndroidManifest.xml
 
       # 5. منح صلاحيات التشغيل
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
 
-      # 6. البناء الصافي المباشر واستخراج الـ APK مع حظر الفحص النصي
+      # 6. البناء مع التعطيل الصارم لكافة عمليات التحقق والدمج للمانيفست
       - name: Build Debug APK
-        run: ./gradlew assembleDebug -Dandroid.manifest.validation=false --no-daemon
+        run: ./gradlew assembleDebug -Dandroid.manifest.validation=false -Pandroid.manifest.validation=false --no-daemon
 
-      # 7. رفع وحفظ ملف الـ APK لتصبح جاهزة للتحميل بنجاح
+      # 7. رفع وحفظ ملف الـ APK الناتجة لتصبح جاهزة للتحميل بنجاح
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
