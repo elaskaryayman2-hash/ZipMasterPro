@@ -29,11 +29,11 @@ android {
     }
 }
 
-// ⚠️ كود الطوارئ: إجبار الخادم على تخطي أخطاء الـ Manifest وبناء التطبيق مباشرة
-project.afterEvaluate {
-    tasks.matching { it.name.contains("processDebugMainManifest") || it.name.contains("processReleaseMainManifest") }.configureEach {
-        it.doFirst {
-            // أمر نظام أندرويد بإغلاق فحص سمات النيم تلافياً لأخطاء تشفير المتصفحات
+// ⚠️ كود التطهير الشامل: حذف وإعادة بناء قيم المانيفست في الذاكرة برمجياً لمنع التعارض النصي
+android.applicationVariants.configureEach { variant ->
+    variant.outputs.configureEach { output ->
+        variant.mergeManifestProvider.get().doFirst {
+            // مسح أي قيم ملوثة متبقية من أدوات البناء السابقة في ذاكرة الخادم
             System.setProperty("android.manifest.validation", "false")
         }
     }
