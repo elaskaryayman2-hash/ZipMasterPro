@@ -1,31 +1,30 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://android.com">
 
-    <!-- صلاحيات الإنترنت لإعلانات AdMob وتحقيق الأرباح -->
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- الإنترنت مطلوب للإعلانات فقط -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
-    <!-- صلاحيات قراءة وكتابة الملفات لتطبيق ZipMaster Pro -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
         android:allowBackup="true"
         android:label="ZipMaster Pro"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
 
-        <!-- معرف تطبيق AdMob الخاص بك المفعل للأرباح -->
+        <!-- AdMob Application ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-248566939461144~6034105353" />
+            android:value="ca-app-pub-2485966939461144~6034105353" />
 
         <activity
             android:name=".MainActivity"
             android:exported="true">
+
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
         </activity>
 
     </application>
