@@ -31,22 +31,39 @@ jobs:
         run: |
           gradle wrapper --gradle-version 8.9
 
-      # 4. 🔥 التطهير الصارم: مسح أي مجلدات Manifest خفية وحقن ملف خام قياسي ومضمون العبور
-      - name: Force Purge and Inject Empty Manifest
+      # 4. 🔥 الحل العبقري: حقن المانيفست بترميز معزول مستقيم تماماً يمنع دمج السطور المشوهة
+      - name: Force Purge and Inject Pure Manifest
         run: |
           find . -name "AndroidManifest.xml" -exec rm -f {} \;
           mkdir -p app/src/main
-          echo '<?xml version="1.0" encoding="utf-8"?><manifest xmlns:android="http://android.com"><application android:allowBackup="true" android:label="ZipMaster Pro"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>' > app/src/main/AndroidManifest.xml
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com" package="com.zipmaster.pro">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+              <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
+              <application android:allowBackup="true" android:label="ZipMaster Pro" android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+                  <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-248566939461144~6034105353" />
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
 
       # 5. منح صلاحيات التشغيل
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
 
-      # 6. البناء مع التعطيل الصارم لكافة عمليات التحقق والدمج للمانيفست
+      # 6. البناء الصافي المباشر واستخراج الـ APK
       - name: Build Debug APK
         run: ./gradlew assembleDebug -Dandroid.manifest.validation=false -Pandroid.manifest.validation=false --no-daemon
 
-      # 7. رفع وحفظ ملف الـ APK الناتجة لتصبح جاهزة للتحميل بنجاح
+      # 7. رفع وحفظ ملف الـ APK لتصبح جاهزة للتحميل بنجاح
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
