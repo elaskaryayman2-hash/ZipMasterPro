@@ -29,16 +29,6 @@ android {
     }
 }
 
-// ⚠️ كود التطهير الشامل: حذف وإعادة بناء قيم المانيفست في الذاكرة برمجياً لمنع التعارض النصي
-android.applicationVariants.configureEach { variant ->
-    variant.outputs.configureEach { output ->
-        variant.mergeManifestProvider.get().doFirst {
-            // مسح أي قيم ملوثة متبقية من أدوات البناء السابقة في ذاكرة الخادم
-            System.setProperty("android.manifest.validation", "false")
-        }
-    }
-}
-
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation 'com.google.android.material:material:1.11.0'
