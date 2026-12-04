@@ -15,30 +15,30 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. سحب كود المشروع النظيف
+      # 1. سحب كود المشروع النظيف من السيرفر
       - name: Checkout Repository
         uses: actions/checkout@v5
 
-      # 2. تهيئة بيئة جافا المتوافقة
+      # 2. تهيئة بيئة جافا المتوافقة (Java 17)
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      # 3. توليد الـ Wrapper المتوافق
+      # 3. توليد الـ Wrapper القياسي المتوافق مع المشروع
       - name: Generate Gradle Wrapper
         run: |
           gradle wrapper --gradle-version 8.9
 
-      # 4. 🔥 الحل العبقري: حقن المانيفست بترميز معزول مستقيم تماماً يمنع دمج السطور المشوهة
-      - name: Force Purge and Inject Pure Manifest
+      # 4. 🔥 خطوة الانتصار: إزالة الـ Package تماماً وحقن مانيفست متوافق مع شروط أندرويد الحديثة لمنع ارتباك الخادم
+      - name: Force Purge and Inject Clean Modern Manifest
         run: |
           find . -name "AndroidManifest.xml" -exec rm -f {} \;
           mkdir -p app/src/main
           cat << 'EOF' > app/src/main/AndroidManifest.xml
           <?xml version="1.0" encoding="utf-8"?>
-          <manifest xmlns:android="http://android.com" package="com.zipmaster.pro">
+          <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
               <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
@@ -55,15 +55,15 @@ jobs:
           </manifest>
           EOF
 
-      # 5. منح صلاحيات التشغيل
+      # 5. منح صلاحيات التشغيل الكاملة لنظام التجميع
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
 
-      # 6. البناء الصافي المباشر واستخراج الـ APK
+      # 6. البناء الصافي المباشر واستخراج الـ APK بنجاح
       - name: Build Debug APK
         run: ./gradlew assembleDebug -Dandroid.manifest.validation=false -Pandroid.manifest.validation=false --no-daemon
 
-      # 7. رفع وحفظ ملف الـ APK لتصبح جاهزة للتحميل بنجاح
+      # 7. رفع وحفظ ملف الـ APK لتصبح جاهزة للتحميل الفوري على هاتفك
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
