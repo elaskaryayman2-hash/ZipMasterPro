@@ -19,19 +19,19 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v5
 
-      # 2. تهيئة بيئة جافا المتوافقة (JDK 17)
+      # 2. تهيئة بيئة جافا المستقرة (JDK 17)
       - name: Set up JDK 17
         uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
 
-      # 3. 🔥 الترقية الفورية: توليد الـ Wrapper المتوافق والحديث تماماً لمنع تضارب الإصدارات القديمة
+      # 3. 🔥 التطهير الفوري والترقية لـ Gradle 9.9.3 المستقر لإلغاء أخطاء المحرك القديم
       - name: Generate Modern Gradle Wrapper
         run: |
           gradle wrapper --gradle-version 9.9.3
 
-      # 4. التطهير وحقن المانيفست القياسي الحديث المتوافق مع محرك 9.9.3 بدون وسم package المرفوض
+      # 4. 🧠 حقن المانيفست القياسي الحديث بترميز معزول كلياً وبدون الأوسمة المرفوضة
       - name: Force Purge and Inject Clean Manifest
         run: |
           find . -name "AndroidManifest.xml" -exec rm -f {} \;
@@ -59,7 +59,7 @@ jobs:
       - name: Grant Execute Permission for Gradlew
         run: chmod +x gradlew
 
-      # 6. البناء مع التعطيل الصارم لكافة عمليات التحقق الصورية للمانيفست عبر كود الإجبار الثنائي
+      # 6. البناء مع التعطيل الصارم لكافة عمليات التحقق والدمج الصورية للمانيفست
       - name: Build Debug APK
         run: ./gradlew assembleDebug -Dandroid.manifest.validation=false -Pandroid.manifest.validation=false --no-daemon
 
