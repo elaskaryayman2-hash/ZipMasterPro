@@ -1,46 +1,42 @@
+
 plugins {
     id 'com.android.application'
 }
 
 android {
     namespace 'com.zipmaster.pro'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId "com.zipmaster.pro"
+
         minSdk 21
-        targetSdk 34
+        targetSdk 35
+
         versionCode 1
         versionName "1.0"
+    }
 
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-        }
-    }
-    
-    compileOptions {
-        sourceCompatibility JavaVersion.VERSION_1_8
-        targetCompatibility JavaVersion.VERSION_1_8
-    }
-}
-
-// دالة الطوارئ لفرض حجب أخطاء التحقق من النصوص المشوهة غصباً عن خادم التجميع
-project.afterEvaluate {
-    tasks.matching { it.name.contains("processDebugMainManifest") || it.name.contains("processReleaseMainManifest") }.configureEach { task ->
-        task.doFirst {
-            System.setProperty("android.manifest.validation", "false")
+            proguardFiles getDefaultProguardFile(
+                'proguard-android-optimize.txt'
+            ), 'proguard-rules.pro'
         }
     }
 }
 
 dependencies {
-    implementation 'androidx.appcompat:appcompat:1.6.1'
-    implementation 'com.google.android.material:material:1.11.0'
-    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+
+    // مكتبة إعلانات Google AdMob
     implementation 'com.google.android.gms:play-services-ads:23.0.0'
+
+    // التعامل مع الملفات والمجلدات باستخدام SAF
+    implementation 'androidx.documentfile:documentfile:1.0.1'
 }
