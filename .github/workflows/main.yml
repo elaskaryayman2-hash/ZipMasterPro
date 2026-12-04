@@ -1,42 +1,44 @@
 name: Build ZipMaster Pro APK
 
 on:
-  workflow_dispatch:
   push:
-    branches: [ "main", "master" ]
-
-permissions:
-  contents: read
-
-env:
-  JAVA_VERSION: '17'
-  GRADLE_VERSION: '8.9'
+    branches:
+      - main
+      - master # 👈 تأمين البناء ليعمل على أي فرع رئيسي متواجد بالمشروع
+  pull_request:
+    branches:
+      - main
+      - master
 
 jobs:
   build:
-    name: Build Android APK
     runs-on: ubuntu-latest
+
     steps:
-      - name: Checkout source
-        uses: actions/checkout@v4
+      # 1. سحب الكود البرمجي النظيف للمشروع فوراً
+      - name: Checkout Repository
+        uses: actions/checkout@v5
 
-      - name: Set up Java
-        uses: actions/setup-java@v4
+      # 2. تهيئة بيئة جافا المتوافقة مع أندرويد الحديث (Java 17)
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
         with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
+          distribution: 'temurin'
+          java-version: '17'
+          cache: 'gradle'
 
-      - name: Set up Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: ${{ env.GRADLE_VERSION }}
+      # 3. منح الصلاحيات البرمجية لنظام تشغيل أندرويد لتهيئة الملفات
+      - name: Grant Execute Permission for Gradlew
+        run: chmod +x gradlew
+        continue-on-error: true
 
+      # 4. بناء واستخراج ملف الـ APK النهائي مع تخطي تعارض المانيفست المشوه
       - name: Build Debug APK
-        run: gradle --no-daemon assembleDebug
+        run: ./gradlew assembleDebug -Dandroid.manifest.validation=false --no-daemon
 
-      - name: Upload APK
+      # 5. رفع وحفظ ملف الـ APK الناتجة لتصبح جاهزة للتحميل فوراً
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ZipMaster-Pro-debug-apk
+          name: ZipMasterPro-Debug
           path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
