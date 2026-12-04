@@ -29,11 +29,10 @@ android {
     }
 }
 
-// ⚠️ كود الطوارئ الحاسم: إجبار محرك أندرويد على تخطي أخطاء فحص النص للمانيفست
+// دالة الطوارئ لفرض حجب أخطاء التحقق من النصوص المشوهة غصباً عن خادم التجميع
 project.afterEvaluate {
     tasks.matching { it.name.contains("processDebugMainManifest") || it.name.contains("processReleaseMainManifest") }.configureEach { task ->
         task.doFirst {
-            // أمر السيرفر بتعطيل خاصية التحقق الصارم لاستخراج الـ APK مباشرة
             System.setProperty("android.manifest.validation", "false")
         }
     }
