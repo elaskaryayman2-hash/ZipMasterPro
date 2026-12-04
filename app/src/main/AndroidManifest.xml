@@ -1,25 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://android.com"
-    xmlns:tools="http://android.com"
-    package="com.example.zipmasterpro">
+    package="com.zipmaster.pro">
 
-    <!-- تصاريح الإنترنت المطلوبة لعرض الإعلانات -->
+    <!-- صلاحيات الوصول إلى الإنترنت لعرض إعلانات AdMob وتحقيق الأرباح -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    
+    <!-- صلاحيات إدارة الملفات وقراءتها لتطبيق الضغط وفك الضغط -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" />
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" />
 
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
-        android:label="@string/app_name"
+        android:label="ZipMaster Pro"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+        android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
 
-        <!-- كود معرف تطبيق AdMob الحقيقي الخاص بك -->
+        <!-- ⚠️ الخطوة الإلزامية: إضافة معرف تطبيق AdMob الخاص بك من الصورة -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-2485966939461144~6034105353" />
+            android:value="ca-app-pub-248566939461144~6034105353"/>
 
+        <!-- الشاشة الرئيسية للتطبيق MainActivity -->
         <activity
             android:name=".MainActivity"
             android:exported="true">
