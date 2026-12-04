@@ -2,7 +2,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- الإنترنت مطلوب للإعلانات فقط -->
+    <!-- صلاحيات إعلانات AdMob فقط -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
@@ -11,7 +11,6 @@
         android:label="ZipMaster Pro"
         android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
 
-        <!-- AdMob Application ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-2485966939461144~6034105353" />
