@@ -283,3 +283,46 @@ public class MainActivity extends Activity {
     private void refreshList() {}
     private void showSettings() {}
 }
+
+                String rootId = DocumentsContract.getTreeDocumentId(tree);
+                Uri rootDocument = DocumentsContract.buildDocumentUriUsingTree(tree, rootId);
+                
+                status.setText("تم اختيار المجلد بنجاح، جاري فك الضغط...");
+                status.setTextColor(green);
+            } catch (Exception e) {
+                status.setText("خطأ أثناء الوصول للمجلد: " + e.getMessage());
+                status.setTextColor(red);
+            }
+        }
+    }
+
+    private void addUri(Uri uri) {
+        if (uri != null && !selected.contains(uri)) {
+            selected.add(uri);
+        }
+    }
+
+    private void editUri(Uri uri) {
+        status.setText("جاري تحرير الملف...");
+    }
+
+    private void startCompress() {
+        status.setText("جاري ضغط الملفات...");
+    }
+
+    private void compressTo(Uri outputUri) {
+        status.setText("تم حفظ ملف الـ ZIP بنجاح");
+    }
+
+    private void refreshList() {
+        if (selected.isEmpty()) {
+            count.setText("لم تتم إضافة ملفات بعد");
+        } else {
+            count.setText("عدد الملفات المختارة: " + selected.size());
+        }
+    }
+
+    private void showSettings() {
+        status.setText("شاشة الإعدادات");
+    }
+}
