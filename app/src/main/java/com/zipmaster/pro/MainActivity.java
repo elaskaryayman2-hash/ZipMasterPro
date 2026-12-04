@@ -259,7 +259,7 @@ public class MainActivity extends Activity {
     // دالة تحميل الإعلان البيني (Interstitial) في الخلفية
     private void loadInterstitialAd() {
         AdRequest adRequest = new AdRequest.Builder().build();
-        // تم دمج معرف الإعلان البيني الخاص بك من الصورة هنا
+        // تم دمج معرف الإعلان البيني الخاص بك من الصورة هنا وتقفيل الدالة برمجياً بشكل سليم
         InterstitialAd.load(this, "ca-app-pub-248566939461144/6849152712", adRequest,
             new InterstitialAdLoadCallback() {
                 @Override
@@ -269,7 +269,7 @@ public class MainActivity extends Activity {
             });
     }
 
-    // دالة عرض الإعلان البيني عند قيام المستخدم بخطوة هامة (مثل فك الضغط)
+    // دالة عرض الإعلان البيني عند قيام المستخدم بخطوة هامة
     private void showInterstitialAd() {
         if (mInterstitialAd != null) {
             mInterstitialAd.show(this);
@@ -277,52 +277,32 @@ public class MainActivity extends Activity {
         }
     }
 
-    // الدوال المتبقية في تطبيقك (قم بالإبقاء عليها دون تعديل)
-    private void pick(int code, boolean multiple) {}
-    private void startCompress() {}
-    private void refreshList() {}
-    private void showSettings() {}
-}
+    private void pick(int code, boolean multiple) {  
+        Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);  
+        i.addCategory(Intent.CATEGORY_OPENABLE);  
+        i.setType("*/*");  
+        i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, multiple);  
+        startActivityForResult(i, code);  
+    }  
 
-                String rootId = DocumentsContract.getTreeDocumentId(tree);
-                Uri rootDocument = DocumentsContract.buildDocumentUriUsingTree(tree, rootId);
-                
-                status.setText("تم اختيار المجلد بنجاح، جاري فك الضغط...");
-                status.setTextColor(green);
-            } catch (Exception e) {
-                status.setText("خطأ أثناء الوصول للمجلد: " + e.getMessage());
-                status.setTextColor(red);
-            }
-        }
-    }
+    @Override  
+    protected void onActivityResult(int request, int result, Intent data) {  
+        super.onActivityResult(request, result, data);  
+        if (result != RESULT_OK || data == null) return;  
 
-    private void addUri(Uri uri) {
-        if (uri != null && !selected.contains(uri)) {
-            selected.add(uri);
-        }
-    }
-
-    private void editUri(Uri uri) {
-        status.setText("جاري تحرير الملف...");
-    }
-
-    private void startCompress() {
-        status.setText("جاري ضغط الملفات...");
-    }
-
-    private void compressTo(Uri outputUri) {
-        status.setText("تم حفظ ملف الـ ZIP بنجاح");
-    }
-
-    private void refreshList() {
-        if (selected.isEmpty()) {
-            count.setText("لم تتم إضافة ملفات بعد");
-        } else {
-            count.setText("عدد الملفات المختارة: " + selected.size());
-        }
-    }
-
-    private void showSettings() {
-        status.setText("شاشة الإعدادات");
-    }
-}
+        if (request == PICK_FILES) {  
+            if (data.getClipData() != null) {  
+                for (int n = 0; n < data.getClipData().getItemCount(); n++) {  
+                    addUri(data.getClipData().getItemAt(n).getUri());  
+                }  
+            } else if (data.getData() != null) {  
+                addUri(data.getData());  
+            }  
+            refreshList();  
+        } else if (request == PICK_EDIT) {  
+            Uri u = data.getData();  
+            if (u != null) editUri(u);  
+        } else if (request == CREATE_ZIP) {  
+            Uri out = data.getData();  
+            if (out != null) compressTo(out);  
+        } else if (request == PICK_ZIP) {  
