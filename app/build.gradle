@@ -1,0 +1,32 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.zipmaster.pro'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.zipmaster.pro'
+        minSdk 21
+        targetSdk 35
+        versionCode 3
+        versionName '2.1'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+}
+
+dependencies {
+    implementation 'androidx.documentfile:documentfile:1.0.1'
+    implementation 'com.google.android.gms:play-services-ads:23.6.0'
+}
