@@ -1,0 +1,62 @@
+plugins {
+    id 'com.android.application'
+}
+
+def signingStoreFile = System.getenv("SIGNING_KEYSTORE_FILE")
+def signingStorePassword = System.getenv("SIGNING_KEYSTORE_PASSWORD")
+def signingKeyAlias = System.getenv("SIGNING_KEY_ALIAS")
+def signingKeyPassword = System.getenv("SIGNING_KEY_PASSWORD")
+def hasReleaseSigning = signingStoreFile != null && signingStorePassword != null &&
+        signingKeyAlias != null && signingKeyPassword != null &&
+        file(signingStoreFile).exists()
+
+android {
+    namespace 'com.zipmaster.pro'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.zipmaster.pro'
+        minSdk 24
+        targetSdk 36
+        versionCode 30
+        versionName '3.0'
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            release {
+                storeFile file(signingStoreFile)
+                storePassword signingStorePassword
+                keyAlias signingKeyAlias
+                keyPassword signingKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField "boolean", "USE_TEST_ADS", "true"
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "boolean", "USE_TEST_ADS", "false"
+            if (hasReleaseSigning) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures { buildConfig true }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'androidx.documentfile:documentfile:1.0.1'
+}
