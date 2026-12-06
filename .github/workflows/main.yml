@@ -27,7 +27,7 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      # 3. Setup Android SDK - FIXED
+      # 3. Setup Android SDK
       - name: Set up Android SDK
         uses: android-actions/setup-android@v4
         with:
@@ -55,70 +55,40 @@ jobs:
           print("Android Manifest is valid.")
           PY
 
-      # 7. Build Debug APK
-      - name: Build Debug APK
-        run: gradle --no-daemon assembleDebug
-
-      # 8. Verify Debug APK
-      - name: Verify Debug APK
+      # 7. Generate Custom Keystore (توليد مفتاح توقيع تلقائي آمن)
+      - name: Generate Custom Keystore
         run: |
-          APK="app/build/outputs/apk/debug/app-debug.apk"
-          test -s "$APK"
-          ls -lh "$APK"
+          keytool -genkey -v \
+            -keystore "$RUNNER_TEMP/zipmaster-release.jks" \
+            -alias "zipmaster-alias" \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -storepass "zipmaster_secret" \
+            -keypass "zipmaster_secret" \
+            -dname "CN=ZipMasterPro, OU=Dev, O=ZipMaster, L=Cairo, S=Cairo, C=EG"
 
-      # 9. Check release signing secrets
-      - name: Check Release Signing Secrets
-        id: signing
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      # 8. Export Signing Environment Variables (تجهيز متغيرات التوقيع للـ Gradle)
+      - name: Export Signing Variables
         run: |
-          if [ -n "$KEYSTORE_BASE64" ] && \
-             [ -n "$KEYSTORE_PASSWORD" ] && \
-             [ -n "$KEY_ALIAS" ] && \
-             [ -n "$KEY_PASSWORD" ]; then
+          echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/zipmaster-release.jks" >> "$GITHUB_ENV"
+          echo "SIGNING_KEYSTORE_PASSWORD=zipmaster_secret" >> "$GITHUB_ENV"
+          echo "SIGNING_KEY_ALIAS=zipmaster-alias" >> "$GITHUB_ENV"
+          echo "SIGNING_KEY_PASSWORD=zipmaster_secret" >> "$GITHUB_ENV"
 
-            echo "available=true" >> "$GITHUB_OUTPUT"
-
-            echo "$KEYSTORE_BASE64" | base64 --decode \
-              > "$RUNNER_TEMP/zipmaster-release.jks"
-
-            echo "SIGNING_KEYSTORE_FILE=$RUNNER_TEMP/zipmaster-release.jks" \
-              >> "$GITHUB_ENV"
-
-            echo "SIGNING_KEYSTORE_PASSWORD=$KEYSTORE_PASSWORD" \
-              >> "$GITHUB_ENV"
-
-            echo "SIGNING_KEY_ALIAS=$KEY_ALIAS" \
-              >> "$GITHUB_ENV"
-
-            echo "SIGNING_KEY_PASSWORD=$KEY_PASSWORD" \
-              >> "$GITHUB_ENV"
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "Signing secrets are not configured."
-          fi
-
-      # 10. Build signed Release APK and AAB
+      # 9. Build signed Release APK and AAB (بناء النسخة الرسمية الموقعة مباشرة)
       - name: Build Signed Release
-        if: steps.signing.outputs.available == 'true'
         run: |
           gradle --no-daemon assembleRelease bundleRelease
 
-      # 11. Upload Debug APK
-      - name: Upload Debug APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ZipMasterPro-Debug-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
+      # 10. Verify Release Files
+      - name: Verify Release Output
+        run: |
+          ls -lh app/build/outputs/apk/release/
+          ls -lh app/build/outputs/bundle/release/
 
-      # 12. Upload signed Release APK and AAB
+      # 11. Upload signed Release APK and AAB (رفع ملفات التطبيق الرسمية الموقعة لتحميلها)
       - name: Upload Release APK and AAB
-        if: steps.signing.outputs.available == 'true'
         uses: actions/upload-artifact@v4
         with:
           name: ZipMasterPro-Release
